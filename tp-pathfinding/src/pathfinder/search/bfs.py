@@ -28,8 +28,9 @@ class BreadthFirstSearch:
         
 
         # Check if the start state is already the goal
-        if root.state == grid.end:
+        if grid.objective_test(root.state):
             return Solution(root, reached)
+        
 
 
 
@@ -39,10 +40,10 @@ class BreadthFirstSearch:
             # Remove a node from the frontier (FIFO)
             current_node = frontier.remove()
 
-            # Get all possible neighbours using the grid's method
-            successors = grid.get_neighbours(current_node.state)
+            for action in grid.actions(current_node.state):
+                # Obtenemos el estado siguiente usando la acción
+                next_state = grid.result(current_node.state, action)
 
-            for action, next_state in successors.items():
 
                 # Process only if this state has not been reached before
                 if next_state not in reached:
@@ -51,7 +52,7 @@ class BreadthFirstSearch:
                     reached[next_state] = True
                     
                     # Calculate cumulative path cost using 'get_cost'
-                    new_cost = current_node.cost + grid.get_cost(next_state)
+                    new_cost = current_node.cost + grid.individual_cost(current_node.state, action)
                     
                     # Create the child node linking it to its parent
                     child_node = Node(
@@ -63,7 +64,7 @@ class BreadthFirstSearch:
                     )
 
                     #  Check if this child is the goal
-                    if next_state == grid.end:
+                    if grid.objective_test(next_state):
                         return Solution(child_node, reached)
 
                     # Add the child node to the frontier for future expansion
