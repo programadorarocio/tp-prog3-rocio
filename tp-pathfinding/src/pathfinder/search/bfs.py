@@ -33,42 +33,42 @@ class BreadthFirstSearch:
         
 
 
-
         # Search loop
         while not frontier.is_empty():
             
             # Remove a node from the frontier (FIFO)
-            current_node = frontier.remove()
+            node = frontier.remove()
 
-            for action in grid.actions(current_node.state):
-                # Obtenemos el estado siguiente usando la acción
-                next_state = grid.result(current_node.state, action)
+            for action in grid.actions(node.state):
+
+                # Get the successor state using the action
+                successor = grid.result(node.state, action)
 
 
                 # Process only if this state has not been reached before
-                if next_state not in reached:
+                if successor not in reached:
                     
-                    # Mark the state as explored before adding it to the frontier
-                    reached[next_state] = True
+                    # Mark the successor as reached
+                    reached[successor] = True
                     
-                    # Calculate cumulative path cost using 'get_cost'
-                    new_cost = current_node.cost + grid.individual_cost(current_node.state, action)
+                    # Calculate cumulative path cost
+                    new_cost = node.cost + grid.individual_cost(node.state, action)
                     
-                    # Create the child node linking it to its parent
-                    child_node = Node(
+                    # Create the son node linking it to its parent
+                    son = Node(
                         value="", 
-                        state=next_state, 
+                        state=successor, 
                         cost=new_cost, 
-                        parent=current_node, 
+                        parent=node, 
                         action=action
                     )
 
-                    #  Check if this child is the goal
-                    if grid.objective_test(next_state):
-                        return Solution(child_node, reached)
+                    #  Check if this son is the goal
+                    if grid.objective_test(successor):
+                        return Solution(son, reached)
 
-                    # Add the child node to the frontier for future expansion
-                    frontier.add(child_node)
+                    # Add the son node to the frontier for future expansion
+                    frontier.add(son)
 
         # If the frontier is empty, return NoSolution
         return NoSolution(reached)
