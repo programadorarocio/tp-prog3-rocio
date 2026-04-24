@@ -42,26 +42,48 @@ def estrategia_minimax(tateti: Tateti, estado: List[List[str]]) -> Tuple[int, in
     Returns:
         Tuple[int, int]: Acción elegida (fila, columna)
         
-    Raises:
-        NotImplementedError: Hasta que el alumno implemente el algoritmo
     """
-    # TODO: Implementar algoritmo minimax
 
-    # INSTRUCCIONES:
-    # 1. Eliminar la línea 'raise NotImplementedError...' de abajo
-    # 2. Implementar el algoritmo minimax aquí
-    # 3. La función debe retornar una tupla (fila, columna) con la mejor jugada
+    # Jugador actual (S)
+    jugador_actual = tateti.jugador(estado)
 
-    raise NotImplementedError(
-        "\n" + "="*60 +
-        "\n🚫 ALGORITMO MINIMAX NO IMPLEMENTADO" +
-        "\n" + "="*60 +
-        "\n\nPara usar la estrategia Minimax debe implementarla primero." +
-        "\n\nInstrucciones:" +
-        "\n1. Abra el archivo 'estrategias.py'" +
-        "\n2. Busque la función 'estrategia_minimax()'" +
-        "\n3. Elimine la línea 'raise NotImplementedError(...)'" +
-        "\n4. Implemente el algoritmo minimax" +
-        "\n\nMientras tanto, use la 'Estrategia Aleatoria'." +
-        "\n" + "="*60
-    )
+    #  Función para MAX (Jugador X o Primer Jugador)
+    def max_valor(S):
+        if tateti.test_terminal(S):        # Caso Base
+            return tateti.utilidad(S, JUGADOR_MAX)
+        
+        valor = -float('inf')
+        for A in tateti.acciones(S):
+            valor = max(valor, min_valor(tateti.resultado(S, A)))
+        return valor
+
+    # Función para MIN (Jugador O o 2do. Jugador)
+    def min_valor(S):
+        if tateti.test_terminal(S):
+            return tateti.utilidad(S, JUGADOR_MAX)
+        
+        valor = float('inf')
+        for A in tateti.acciones(S):
+            valor = min(valor, max_valor(tateti.resultado(S, A)))
+        return valor
+
+    # Arbol de Juego
+    acciones_posibles = tateti.acciones(estado)
+    mejor_accion = None
+
+    if jugador_actual == JUGADOR_MAX:
+        v_mejor = -float('inf')
+        for A in acciones_posibles:
+            valor_hijo = min_valor(tateti.resultado(estado, A))
+            if valor_hijo > v_mejor:
+                v_mejor = valor_hijo
+                mejor_accion = A
+    else:
+        v_mejor = float('inf')
+        for A in acciones_posibles:
+            valor_hijo = max_valor(tateti.resultado(estado, A))
+            if valor_hijo < v_mejor:
+                v_mejor = valor_hijo
+                mejor_accion = A
+
+    return mejor_accion
